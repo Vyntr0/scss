@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeachAI Helper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      min-height: 100vh;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 1.1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 20px;
+      transition: 0.3s;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,0.18);
+    }
+
+    .card h2 {
+      margin-bottom: 10px;
+      font-size: 1.5rem;
+    }
+
+    .card p {
+      margin-bottom: 15px;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    button {
+      background: white;
+      color: #4f46e5;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #ddd6fe;
+    }
+
+    .generator {
+      margin-top: 35px;
+      background: rgba(255,255,255,0.12);
+      padding: 25px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      resize: none;
+      margin-top: 15px;
+      font-size: 1rem;
+    }
+
+    .output {
+      margin-top: 20px;
+      background: rgba(0,0,0,0.2);
+      padding: 20px;
+      border-radius: 12px;
+      min-height: 120px;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      opacity: 0.8;
+    }
+
+    #loadingScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      animation: fadeOut 1s ease forwards;
+      animation-delay: 2.5s;
+    }
+
+    .loader-box {
+      text-align: center;
+      color: white;
+    }
+
+    .loader-box h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .loader-box p {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .loader-box span {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingScreen">
+    <div class="loader-box">
+      <h1>📚 TeachAI Helper</h1>
+      <p>Loading...</p>
+      <span>Made By Ishan</span>
+    </div>
+  </div>
+  <div class="container">
+    <div class="header">
+      <h1>📚 TeachAI Helper</h1>
+      <p>An AI app that helps teachers create ideas, flash cards, stories, lesson information, quizzes, and more!</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>⚡ Power Lesson Ideas</h2>
+        <p>Generate powerful classroom activities, projects, games, and creative lesson plans.</p>
+        <button onclick="setMode('lesson')">Open</button>
+      </div>
+
+      <div class="card">
+        <h2>🃏 Flash Cards</h2>
+        <p>Create study flash cards for science, math, English, history, and more.</p>
+        <button onclick="setMode('flashcards')">Open</button>
+      </div>
+
+      <div class="card">
+        <h2>📖 Story Writer</h2>
+        <p>Generate educational stories for younger students and classrooms.</p>
+        <button onclick="setMode('story')">Open</button>
+      </div>
+
+      <div class="card">
+        <h2>📝 Quiz Maker</h2>
+        <p>Create quiz questions and classroom tests instantly.</p>
+        <button onclick="setMode('quiz')">Open</button>
+      </div>
+    </div>
+
+    <div class="generator">
+      <h2 id="modeTitle">AI Generator</h2>
+      <p>Type a topic below and let the AI generate content.</p>
+
+      <textarea id="prompt" placeholder="Example: Solar System for Grade 5"></textarea>
+      <br><br>
+      <button onclick="generateContent()">Generate</button>
+
+      <div class="output" id="output">
+        Your AI generated content will appear here...
+      </div>
+    </div>
+
+    <footer>
+      <p>TeachAI Helper © 2026</p>
+    </footer>
+  </div>
+
+  <script>
+    let currentMode = 'lesson';
+
+    function setMode(mode) {
+      currentMode = mode;
+
+      const titles = {
+        lesson: '💡 Lesson Idea Generator',
+        flashcards: '🃏 Flash Card Generator',
+        story: '📖 Story Generator',
+        quiz: '📝 Quiz Generator'
+      };
+
+      document.getElementById('modeTitle').innerText = titles[mode];
+    }
+
+    function generateContent() {
+      const prompt = document.getElementById('prompt').value;
+      const output = document.getElementById('output');
+
+      if(prompt.trim() === '') {
+        output.innerHTML = 'Please type a topic first!';
+        return;
+      }
+
+      if(currentMode === 'lesson') {
+        output.innerHTML = `
+          <h2>⚡ Power Lesson Ideas for ${prompt}</h2>
+          <br>
+          <div style="background:rgba(255,255,255,0.1);padding:20px;border-radius:12px;line-height:1.8;">
+            🚀 Start with an exciting class discussion about ${prompt}.<br>
+            🎮 Create a fun team game related to ${prompt}.<br>
+            🧠 Make students work together to solve problems.<br>
+            📚 Give students a creative worksheet project.<br>
+            🎤 Let students present facts about ${prompt}.<br>
+            🏆 End the lesson with a quiz challenge.
+          </div>
+        `;
+      }
+
+      if(currentMode === 'flashcards') {
+        output.innerHTML = `
+          <h2>🃏 Printable Flash Cards</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:20px;">
+            <div style="background:white;color:black;padding:20px;border-radius:12px;">
+              <h3>Question</h3>
+              <p>What is ${prompt}?</p>
+              <hr><br>
+              <h4>Answer</h4>
+              <p>${prompt} is an important topic students learn in class.</p>
+            </div>
+
+            <div style="background:white;color:black;padding:20px;border-radius:12px;">
+              <h3>Question</h3>
+              <p>Name 3 facts about ${prompt}.</p>
+              <hr><br>
+              <h4>Answer</h4>
+              <p>Fact 1, Fact 2, Fact 3 about ${prompt}.</p>
+            </div>
+
+            <div style="background:white;color:black;padding:20px;border-radius:12px;">
+              <h3>Question</h3>
+              <p>Why is ${prompt} important?</p>
+              <hr><br>
+              <h4>Answer</h4>
+              <p>${prompt} helps students learn and understand the world better.</p>
+            </div>
+          </div>
+          <br>
+          <button onclick="window.print()">🖨️ Print Flash Cards</button>
+        `;
+      }
+
+      if(currentMode === 'story') {
+        output.innerHTML = `
+          <h2>📖 AI Story Writer</h2>
+          <br>
+          <p>
+          Once upon a time, there was a classroom excited to learn about ${prompt}. Every student gathered around as their teacher introduced the topic with fun activities and exciting questions.
+          <br><br>
+          During the lesson, the students worked together in teams, solving challenges and discovering amazing facts about ${prompt}. One student even created a project that impressed the entire class.
+          <br><br>
+          As the days passed, the classroom became more interested in learning. The teacher used games, flash cards, and quizzes to make the topic even more fun.
+          <br><br>
+          In the end, everyone learned valuable lessons about ${prompt}, and the students felt proud of everything they had achieved together. From that day on, the class always remembered how fun learning could be.
+          </p>
+        `;
+      }
+
+      if(currentMode === 'quiz') {
+        output.innerHTML = `
+          <h2>📝 AI Quiz Generator</h2>
+          <br>
+          <div style="background:rgba(255,255,255,0.1);padding:20px;border-radius:12px;">
+            <p><b>1.</b> What is ${prompt}?</p>
+            <br>
+            <p><b>2.</b> Explain one important fact about ${prompt}.</p>
+            <br>
+            <p><b>3.</b> Why do students study ${prompt}?</p>
+            <br>
+            <p><b>4.</b> Multiple Choice:</p>
+            <p>A) Option 1</p>
+            <p>B) Option 2</p>
+            <p>C) Option 3</p>
+            <br>
+            <p><b>5.</b> Write a short paragraph about ${prompt}.</p>
+          </div>
+          <br>
+          <button onclick="window.print()">🖨️ Print Quiz</button>
+        `;
+      }
+    }
+  
+    window.onload = () => {
+      setTimeout(() => {
+        document.getElementById('loadingScreen').style.display = 'none';
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
